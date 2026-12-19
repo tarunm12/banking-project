@@ -2,9 +2,11 @@ package com.banking.controller;
 
 import com.banking.request.PaymentRequest;
 import com.banking.response.PaymentResponse;
+import com.banking.security.BankingUserDetails;
 import com.banking.service.PaymentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,7 +25,9 @@ public class PaymentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PaymentResponse makePayment(@Valid @RequestBody PaymentRequest request) {
-        return paymentService.makePayment(request);
+    public PaymentResponse makePayment(
+            @Valid @RequestBody PaymentRequest request,
+            @AuthenticationPrincipal BankingUserDetails user) {
+        return paymentService.makePayment(request, user.getUserId());
     }
 }

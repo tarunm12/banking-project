@@ -6,6 +6,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -23,6 +26,10 @@ public class Account {
     @Column(nullable = false)
     private String ownerName;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_user_id")
+    private BankUser owner;
+
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal balance;
 
@@ -37,6 +44,11 @@ public class Account {
         this.balance = BigDecimal.ZERO.setScale(2);
     }
 
+    public Account(String ownerName, BankUser owner) {
+        this(ownerName);
+        this.owner = owner;
+    }
+
     Account(UUID id, String ownerName, BigDecimal balance) {
         this.id = id;
         this.ownerName = ownerName;
@@ -49,6 +61,10 @@ public class Account {
 
     public String getOwnerName() {
         return ownerName;
+    }
+
+    public void assignOwner(BankUser owner) {
+        this.owner = owner;
     }
 
     public BigDecimal getBalance() {

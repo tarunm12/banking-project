@@ -32,6 +32,9 @@ public class Transaction {
 
     private UUID targetAccountId;
 
+    @Column(length = 120)
+    private String recipient;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -43,10 +46,20 @@ public class Transaction {
             BigDecimal amount,
             UUID sourceAccountId,
             UUID targetAccountId) {
+        this(type, amount, sourceAccountId, targetAccountId, null);
+    }
+
+    public Transaction(
+            TransactionType type,
+            BigDecimal amount,
+            UUID sourceAccountId,
+            UUID targetAccountId,
+            String recipient) {
         this.type = type;
         this.amount = amount;
         this.sourceAccountId = sourceAccountId;
         this.targetAccountId = targetAccountId;
+        this.recipient = recipient;
         this.createdAt = Instant.now();
     }
 
@@ -68,6 +81,10 @@ public class Transaction {
 
     public UUID getTargetAccountId() {
         return targetAccountId;
+    }
+
+    public String getRecipient() {
+        return recipient;
     }
 
     public Instant getCreatedAt() {
