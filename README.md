@@ -1,84 +1,90 @@
-# Banking Project
+# Banking Project API
 
-A Java 21 REST API prototype for basic banking operations. It uses Spring Boot,
-Maven, Spring Data JPA, and an embedded H2 database.
+A Java 21 Spring Boot REST API for learning how authentication, account ownership,
+transaction persistence, and a separate Angular client fit together. It uses
+Spring Data JPA and a local H2 database.
 
-> This is a learning prototype, not production banking software. It does not
-> include authentication, authorization, audit-grade controls, or production
-> database configuration.
+> **Learning prototype only.** This is not production banking software. It has
+> no bank/payment-provider integration, fraud controls, MFA, or production
+> operational controls. ACH and P2P operations are simulations and do not move
+> real money.
 
 ## Requirements
 
 - Java 21 or later
 - Maven 3.9 or later
 
-## Run
+## Run the backend
 
 ```bash
 mvn spring-boot:run
 ```
 
-By default, the application stores data in the local `./data/bankingdb` H2
-database. The database console is available at
-<http://localhost:8080/h2-console> with JDBC URL `jdbc:h2:file:./data/bankingdb`.
+The API listens on <http://localhost:8080>. H2 stores data in
+`./data/bankingdb`; the console is disabled by default.
 
-Run the unit tests with:
+Run the backend tests with:
 
 ```bash
 mvn test
 ```
 
+## Authentication and account ownership
+
+The app allows the **first registration only**. Passwords are BCrypt-hashed;
+registration after the first user receives `409 Conflict`. Existing accounts
+from the unauthenticated prototype are assigned to that first user at signup.
+Every account and transaction query is scoped to the signed-in user.
+
+The browser client uses an HTTP-only session cookie and the CSRF token endpoint.
+The Angular development server proxies `/api` requests to this backend, so
+cookies remain same-origin during local development.
+
 ## API
 
 All endpoints are under `/api`.
 
-| Method | Path | Description |
-| --- | --- | --- |
-| `POST` | `/accounts` | Create an account with a zero balance |
-| `GET` | `/accounts/{accountId}` | Get account details and balance |
-| `POST` | `/accounts/{accountId}/deposits` | Deposit a positive amount |
-| `POST` | `/accounts/{accountId}/withdrawals` | Withdraw if the balance is sufficient |
-| `POST` | `/accounts/{accountId}/transfers` | Transfer to another account |
-| `GET` | `/accounts/{accountId}/transactions` | List account transactions, newest first |
-| `POST` | `/payments` | Make an account-to-account payment |
+| Method | Path                                 | Description                              |
+| ------ | ------------------------------------ | ---------------------------------------- |
+| `GET`  | `/auth/csrf`                         | Obtain a CSRF token before POST requests |
+| `POST` | `/auth/register`                     | Register the first user only             |
+| `POST` | `/auth/login`                        | Start an authenticated session           |
+| `GET`  | `/auth/me`                           | Get the signed-in username               |
+| `POST` | `/auth/logout`                       | End the session                          |
+| `GET`  | `/accounts`                          | List the signed-in user's accounts       |
+| `POST` | `/accounts`                          | Create an owned account                  |
+| `GET`  | `/accounts/{accountId}`              | View an owned account                    |
+| `POST` | `/accounts/{accountId}/deposits`     | Record a demo deposit                    |
+| `POST` | `/accounts/{accountId}/withdrawals`  | Withdraw if the balance is sufficient    |
+| `POST` | `/accounts/{accountId}/transfers`    | Transfer between owned accounts          |
+| `GET`  | `/accounts/{accountId}/transactions` | List account transactions, newest first  |
+| `POST` | `/payments`                          | Submit an A2A transfer or ACH/P2P demo   |
 
-Create an account:
-
-```bash
-curl -X POST http://localhost:8080/api/accounts \
-  -H 'Content-Type: application/json' \
-  -d '{"ownerName":"Alex Morgan"}'
-```
-
-Deposit or withdraw:
+Register and sign in:
 
 ```bash
-curl -X POST http://localhost:8080/api/accounts/ACCOUNT_ID/deposits \
-  -H 'Content-Type: application/json' \
-  -d '{"amount":25.00}'
+curl -c cookies.txt -b cookies.txt http://localhost:8080/api/auth/csrf
+# Use the returned token as the X-XSRF-TOKEN header and the XSRF-TOKEN cookie
+# for POST requests.
 ```
 
-Transfer between accounts:
+Create an account after signing in:
 
-```bash
-curl -X POST http://localhost:8080/api/accounts/SOURCE_ACCOUNT_ID/transfers \
-  -H 'Content-Type: application/json' \
-  -d '{"targetAccountId":"TARGET_ACCOUNT_ID","amount":10.00}'
+```json
+{ "ownerName": "Everyday checking" }
 ```
 
-Make a payment:
+Payment requests use a `type` of `A2A`, `ACH`, or `P2P`. A2A requires an owned
+`targetAccountId`; ACH and P2P require a human-readable `recipient` label. The
+latter two return `SIMULATED`, debit the local demo balance, and do not connect
+to or transfer funds through an external payment rail.
 
-```bash
-curl -X POST http://localhost:8080/api/payments \
-  -H 'Content-Type: application/json' \
-  -d '{"sourceAccountId":"SOURCE_ACCOUNT_ID","targetAccountId":"TARGET_ACCOUNT_ID","amount":10.00}'
-```
+Amounts use decimal arithmetic with two fractional digits. Invalid requests
+return a `4xx` response with a problem-details JSON body. Account balances and
+transaction records are updated in the same database transaction.
 
-Payments use the same atomic account-balance and transaction update as
-transfers. A successful response includes the persisted transaction ID and
-`COMPLETED` status.
+## Frontend
 
-Money values use decimal arithmetic with two fractional digits. Invalid
-requests return a `4xx` response with a problem-details JSON body. Account
-balances and their transaction records are updated in the same database
-transaction.
+The Angular client is a separate project/repository. From its directory, run
+`npm install` once and `npm start`; see its README for the complete browser
+workflow and project map.

@@ -13,6 +13,7 @@ public record TransactionResponse(
         BigDecimal amount,
         UUID sourceAccountId,
         UUID targetAccountId,
+        String recipient,
         Instant createdAt) {
 
     public static TransactionResponse from(Transaction transaction) {
@@ -22,6 +23,7 @@ public record TransactionResponse(
                 transaction.getAmount(),
                 transaction.getSourceAccountId(),
                 transaction.getTargetAccountId(),
+                transaction.getRecipient(),
                 transaction.getCreatedAt());
     }
 }
