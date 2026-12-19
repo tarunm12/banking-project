@@ -1,8 +1,13 @@
-package com.example.banking.account;
+package com.banking.service;
 
-import com.example.banking.transaction.Transaction;
-import com.example.banking.transaction.TransactionRepository;
-import com.example.banking.transaction.TransactionType;
+import com.banking.entity.Account;
+import com.banking.entity.Transaction;
+import com.banking.entity.TransactionType;
+import com.banking.exception.AccountNotFoundException;
+import com.banking.exception.InsufficientFundsException;
+import com.banking.exception.InvalidTransferException;
+import com.banking.repository.AccountRepository;
+import com.banking.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,6 +56,16 @@ public class AccountService {
 
     @Transactional
     public Account transfer(UUID sourceAccountId, UUID targetAccountId, BigDecimal amount) {
+        return executeTransfer(sourceAccountId, targetAccountId, amount).sourceAccount();
+    }
+
+    @Transactional
+    public Transaction transferForPayment(UUID sourceAccountId, UUID targetAccountId, BigDecimal amount) {
+        return executeTransfer(sourceAccountId, targetAccountId, amount).transaction();
+    }
+
+    private TransferResult executeTransfer(
+            UUID sourceAccountId, UUID targetAccountId, BigDecimal amount) {
         if (sourceAccountId.equals(targetAccountId)) {
             throw new InvalidTransferException("Source and target accounts must be different");
         }
@@ -61,9 +76,9 @@ public class AccountService {
         target.deposit(amount);
         accountRepository.save(source);
         accountRepository.save(target);
-        transactionRepository.save(new Transaction(
+        Transaction transaction = transactionRepository.save(new Transaction(
                 TransactionType.TRANSFER, amount, sourceAccountId, targetAccountId));
-        return source;
+        return new TransferResult(source, transaction);
     }
 
     @Transactional(readOnly = true)
@@ -76,5 +91,8 @@ public class AccountService {
     private Account findAccount(UUID accountId) {
         return accountRepository.findById(accountId)
                 .orElseThrow(() -> new AccountNotFoundException(accountId));
+    }
+
+    private record TransferResult(Account sourceAccount, Transaction transaction) {
     }
 }

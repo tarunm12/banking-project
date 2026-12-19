@@ -1,4 +1,4 @@
-package com.example.banking.account;
+package com.banking.exception;
 
 public class InvalidTransferException extends RuntimeException {
 

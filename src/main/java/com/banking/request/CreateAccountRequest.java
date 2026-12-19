@@ -1,4 +1,4 @@
-package com.example.banking.account.dto;
+package com.banking.request;
 
 import jakarta.validation.constraints.NotBlank;
 

@@ -1,6 +1,6 @@
-package com.example.banking.account.dto;
+package com.banking.response;
 
-import com.example.banking.account.Account;
+import com.banking.entity.Account;
 
 import java.math.BigDecimal;
 import java.util.UUID;

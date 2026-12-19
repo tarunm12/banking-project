@@ -1,5 +1,6 @@
-package com.example.banking.account;
+package com.banking.entity;
 
+import com.banking.exception.InsufficientFundsException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

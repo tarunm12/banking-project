@@ -1,10 +1,11 @@
-package com.example.banking.account;
+package com.banking.controller;
 
-import com.example.banking.account.dto.AccountResponse;
-import com.example.banking.account.dto.AmountRequest;
-import com.example.banking.account.dto.CreateAccountRequest;
-import com.example.banking.account.dto.TransferRequest;
-import com.example.banking.transaction.TransactionResponse;
+import com.banking.response.AccountResponse;
+import com.banking.request.AmountRequest;
+import com.banking.request.CreateAccountRequest;
+import com.banking.request.TransferRequest;
+import com.banking.response.TransactionResponse;
+import com.banking.service.AccountService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;

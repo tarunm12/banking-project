@@ -1,4 +1,4 @@
-package com.example.banking.account;
+package com.banking.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;

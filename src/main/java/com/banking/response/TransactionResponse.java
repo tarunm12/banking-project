@@ -1,4 +1,7 @@
-package com.example.banking.transaction;
+package com.banking.response;
+
+import com.banking.entity.Transaction;
+import com.banking.entity.TransactionType;
 
 import java.math.BigDecimal;
 import java.time.Instant;

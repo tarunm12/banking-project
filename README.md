@@ -40,6 +40,7 @@ All endpoints are under `/api`.
 | `POST` | `/accounts/{accountId}/withdrawals` | Withdraw if the balance is sufficient |
 | `POST` | `/accounts/{accountId}/transfers` | Transfer to another account |
 | `GET` | `/accounts/{accountId}/transactions` | List account transactions, newest first |
+| `POST` | `/payments` | Make an account-to-account payment |
 
 Create an account:
 
@@ -64,6 +65,18 @@ curl -X POST http://localhost:8080/api/accounts/SOURCE_ACCOUNT_ID/transfers \
   -H 'Content-Type: application/json' \
   -d '{"targetAccountId":"TARGET_ACCOUNT_ID","amount":10.00}'
 ```
+
+Make a payment:
+
+```bash
+curl -X POST http://localhost:8080/api/payments \
+  -H 'Content-Type: application/json' \
+  -d '{"sourceAccountId":"SOURCE_ACCOUNT_ID","targetAccountId":"TARGET_ACCOUNT_ID","amount":10.00}'
+```
+
+Payments use the same atomic account-balance and transaction update as
+transfers. A successful response includes the persisted transaction ID and
+`COMPLETED` status.
 
 Money values use decimal arithmetic with two fractional digits. Invalid
 requests return a `4xx` response with a problem-details JSON body. Account

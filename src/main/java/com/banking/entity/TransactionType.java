@@ -1,4 +1,4 @@
-package com.example.banking.transaction;
+package com.banking.entity;
 
 public enum TransactionType {
     DEPOSIT,

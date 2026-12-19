@@ -1,5 +1,6 @@
-package com.example.banking.transaction;
+package com.banking.repository;
 
+import com.banking.entity.Transaction;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

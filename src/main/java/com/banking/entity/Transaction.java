@@ -1,4 +1,4 @@
-package com.example.banking.transaction;
+package com.banking.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
