@@ -43,4 +43,15 @@ npm -v || exit 1
 python3 --version || exit 1
 docker --version || exit 1
 
+
+echo "Installing Playwright browser dependencies..."
+
+python3 -m venv .prototype-local/env || exit 1
+
+.prototype-local/env/bin/python -m pip install playwright==1.55.0 || exit 1
+
+.prototype-local/env/bin/python -m playwright install --with-deps chromium || exit 1
+
+echo "Playwright setup completed."
+
 echo "Northstar development environment setup completed."
