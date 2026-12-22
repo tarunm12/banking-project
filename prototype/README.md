@@ -1,10 +1,10 @@
 # Banking prototype • PostgreSQL and Angular
 
-Run from the root of banking-project. Use only synthetic data. The original H2 setup remains the default for mvn spring-boot:run. The postgres profile uses a separate empty database and lets Hibernate update the demo schema. It does not import H2 rows or implement production migrations.
+Run from the root of northstar-core. Use only synthetic data. The original H2 setup remains the default for mvn spring-boot:run. The postgres profile uses a separate empty database and lets Hibernate update the demo schema. It does not import H2 rows or implement production migrations.
 
 ## Prerequisites
 
-Use Linux or macOS with Java 21, Maven 3.9+, Node 22.12+, npm, Python 3.10+ with venv, Git and Docker running. Free ports 4200 and 8080. In a Codespace check docker info first. The runner installs dependencies, builds the API with tests and clones tarunm12/frontend-mobile main once into .prototype-local. Set FRONTEND_DIR to the absolute path of an existing frontend checkout to use that version. npm ci refreshes its node_modules. The selected commit is printed at launch.
+Use Linux or macOS with Java 21, Maven 3.9+, Node 22.12+, npm, Python 3.10+ with venv, Git and Docker running. Free ports 4200 and 8080. In a Codespace check docker info first. The runner installs dependencies, builds the API with tests and clones tarunm12/northstar-web main once into .prototype-local. Set FRONTEND_DIR to the absolute path of an existing frontend checkout to use that version. npm ci refreshes its node_modules. The selected commit is printed at launch.
 
 ## Automated test
 

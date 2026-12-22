@@ -19,7 +19,7 @@ work="$PWD/.prototype-local"
 mkdir -p "$work"
 front="${FRONTEND_DIR:-$work/frontend-mobile}"
 if [[ ! -d "$front" ]]; then
-  git clone --depth 1 --branch main https://github.com/tarunm12/frontend-mobile.git "$front"
+  git clone --depth 1 --branch main https://github.com/tarunm12/northstar-web.git "$front"
 fi
 git -C "$front" rev-parse HEAD
 (cd "$front" && npm ci --no-audit --no-fund)
